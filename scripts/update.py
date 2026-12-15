@@ -15,6 +15,8 @@ UA = {"User-Agent": "Mozilla/5.0 (Linux; Android 9; TV) AppleWebKit/537.36"}
 UPSTREAM_VOD = "https://gcore.jsdelivr.net/gh/lhw828/tvbox-sources@main/subscriptions/tvbox.json"
 UPSTREAM_LIVE = "https://gcore.jsdelivr.net/gh/lhw828/tvbox-sources@main/subscriptions/iptv_own.json"
 ADULT = re.compile(r"🈲|成人|18禁|sex|18sex|ðŸˆ²", re.I)
+# 广告站点过滤（Huang 2026-12-15 要求）：引流/公众号/免费获取类伪站点，后续同类自动剔除，在此追加特征即可
+AD = re.compile(r"关注微信公众号|微信公众号|公众号|机缘巧盒|本机文件|接口完全免费|免费获取|扫码关注|加微信|加群|QQ群|TG群|电报群|推广|广告位", re.I)
 KEYWORDS = {"瓜子": r"瓜子", "荐片": r"荐片", "Bilibili": r"bilibili|哔哩|B站|bili"}
 
 def rewrite(u): return u.replace("cdn.jsdelivr.net", "gcore.jsdelivr.net")
@@ -78,7 +80,7 @@ def build_single(alive, live):
         for site in d["sites"]:
             name = str(site.get("name", "")).strip()
             api = str(site.get("api", ""))
-            if not name or ADULT.search(name) or ADULT.search(api):
+            if not name or ADULT.search(name) or ADULT.search(api) or AD.search(name):
                 continue
             typ = site.get("type")
             s = dict(site)
